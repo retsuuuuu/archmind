@@ -1,0 +1,6 @@
+{
+  "name": "ArchMind ",
+  "description": "Uma aplicação web para gerar documentação funcional de alto nível (HLD) para sistemas e aplicativos, utilizando IA para auxiliar no preenchimento das seções.",
+  "requestFramePermissions": [],
+  "prompt": ""
+}

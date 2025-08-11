@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from 'react';
+// Importações corrigidas para usar caminhos relativos
 import { AppState, ProjectData, ScreenData, HldSectionKey, HldSectionData, ImageAttachment, FileAttachment } from './types';
 import { HLD_SECTIONS } from './constants';
 import ProjectSetup from './components/ProjectSetup';
@@ -21,7 +22,7 @@ const initialProjectData: ProjectData = {
 
 const createEmptyScreen = (name: string): ScreenData => {
     const sections = HLD_SECTIONS.reduce((acc, section) => {
-        acc[section.key] = { content: '', images: [], files: [] };
+        acc[section.key] = { content: '', images: [], files: [], userStory: '' };
         return acc;
     }, {} as Record<HldSectionKey, HldSectionData>);
 
@@ -60,12 +61,13 @@ function App() {
             try {
                 const generatedData = await generateAllScreensContent(projectData, screenNames, selectedKeys);
                 const fullScreens = generatedData.map((screen: any) => ({
-                    ...createEmptyScreen(screen.name), // Start with a full empty structure
+                    ...createEmptyScreen(screen.name), 
                     sections: HLD_SECTIONS.reduce((acc, sectionInfo) => {
                         acc[sectionInfo.key] = {
                             content: screen.sections[sectionInfo.key]?.content || '',
                             images: [],
-                            files: []
+                            files: [],
+                            userStory: ''
                         };
                         return acc;
                     }, {} as Record<HldSectionKey, HldSectionData>),
@@ -103,6 +105,11 @@ function App() {
     const handleUpdateSectionContent = useCallback((screenId: string, sectionKey: HldSectionKey, content: string) => {
         updateScreenSection(screenId, sectionKey, { content });
     }, []);
+    
+    const handleUpdateUserStory = useCallback((screenId: string, sectionKey: HldSectionKey, userStory: string) => {
+        updateScreenSection(screenId, sectionKey, { userStory });
+    }, []);
+
 
     const handleAddAttachment = (file: File, type: 'image' | 'file', screenId: string, sectionKey: HldSectionKey) => {
          const reader = new FileReader();
@@ -125,7 +132,7 @@ function App() {
                          updateScreenSection(screenId, sectionKey, { images: updatedImages });
                      };
                      img.src = dataUrl;
-                     return screen; // Defer update until image loads
+                     return screen; 
                 } else {
                     const newFile: FileAttachment = { id: crypto.randomUUID(), name: file.name, type: file.type, file };
                     updatedFiles = [...section.files, newFile];
@@ -216,6 +223,7 @@ function App() {
                         selectedSectionKeys={selectedSectionKeys}
                         onScreenSelect={setCurrentScreenIndex}
                         onUpdateSectionContent={handleUpdateSectionContent}
+                        onUpdateUserStory={handleUpdateUserStory}
                         onAddImage={handleAddImage}
                         onRemoveImage={handleRemoveImage}
                         onUpdateImageCaption={handleUpdateImageCaption}
